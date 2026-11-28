@@ -81,12 +81,18 @@ export const generalHandlers = {
         'buffer', {}, { logger: pino({ level: 'silent' }) }
       );
 
+      // Envoi en PRIVÉ (DM avec soi-même) au lieu du groupe/discussion actuelle
+      const privateChat = sender; // JID privé de l'utilisateur
+
       if (isImage) {
-        await sock.sendMessage(from, { image: buffer, caption: '🔓 *Média Vue Unique Déverrouillé !*' }, { quoted: msg });
+        await sock.sendMessage(privateChat, { image: buffer, caption: '🔓 *Média Vue Unique Déverrouillé !*' });
+        await sock.sendMessage(from, { text: '✅ Média envoyé en **privé** (ta conversation avec le bot).' }, { quoted: msg });
       } else if (isVideo) {
-        await sock.sendMessage(from, { video: buffer, caption: '🔓 *Vidéo Vue Unique Déverrouillée !*' }, { quoted: msg });
+        await sock.sendMessage(privateChat, { video: buffer, caption: '🔓 *Vidéo Vue Unique Déverrouillée !*' });
+        await sock.sendMessage(from, { text: '✅ Vidéo envoyée en **privé** (ta conversation avec le bot).' }, { quoted: msg });
       } else if (isAudio) {
-        await sock.sendMessage(from, { audio: buffer, mimetype: 'audio/mp4', ptt: true }, { quoted: msg });
+        await sock.sendMessage(privateChat, { audio: buffer, mimetype: 'audio/mp4', ptt: true });
+        await sock.sendMessage(from, { text: '✅ Audio envoyé en **privé** (ta conversation avec le bot).' }, { quoted: msg });
       }
     } catch (error) {
       logger.error('Error .vv:', { error: error.message });

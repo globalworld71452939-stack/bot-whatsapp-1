@@ -30,19 +30,25 @@ export function checkPermissions(sock) {
       userRepository.upsert({ id: sender, phone: sender.replace('@s.whatsapp.net', ''), name: '' });
     }
 
+    // Check admin FIRST - admins bypass ban/mute/rate-limit
+    const admin = isAdmin(sender);
+    if (admin) {
+      return true; // Immunité totale pour l'admin
+    }
+
     // Check banned
-    if (userRepository.isBanned(sender)) {
+    if (await userRepository.isBanned(sender)) {
       await sock.sendMessage(from, { text: '🚫 Tu es banni du bot.' });
       return false;
     }
 
     // Check muted
-    if (userRepository.isMuted(sender)) {
+    if (await userRepository.isMuted(sender)) {
       await sock.sendMessage(from, { text: '🔇 Tu es muet, impossible d\'utiliser les commandes.' });
       return false;
     }
 
-    // Rate limit
+    // Rate limit (applies to non-admins)
     const rl = rateLimiter()(sender);
     if (!rl.allowed) {
       await sock.sendMessage(from, { text: `⏳ Trop de requêtes. Réessaie dans ${rl.retryAfter}s.` });

@@ -89,6 +89,17 @@ export async function initDatabase() {
     );
   `);
 
+  // Todo Table
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS todos (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id TEXT,
+      task TEXT,
+      is_completed BOOLEAN DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
   // Indexes for performance
   await db.execute(`CREATE INDEX IF NOT EXISTS idx_messages_chat ON messages(chat_id);`);
   await db.execute(`CREATE INDEX IF NOT EXISTS idx_messages_sender ON messages(sender_id);`);

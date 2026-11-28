@@ -18,6 +18,7 @@ import { messageRepository } from './database/repositories/messageRepository.js'
 import { logger, logCommand, logError } from './utils/logger.js';
 import { rateLimiter, checkPermissions, isAdmin } from './bot/middleware.js';
 import { routeCommand, getHelpText } from './bot/router.js';
+import { advancedHandlers } from './bot/handlers/advancedHandlers.js';
 import { schedulerService } from './services/schedulerService.js';
 import { startDashboard, stopDashboard, updateBotStatus, notifyNewMessage } from './dashboard/server.js';
 
@@ -196,6 +197,13 @@ async function startBot() {
         } else if (command === 'help' || command === 'menu') {
           await sock.sendMessage(from, { text: getHelpText() }, { quoted: msg });
           handled = true;
+        } else if (command === 'quiz') {
+          // Quiz answer handler - check if user is answering a quiz
+          if (args.length && !isNaN(args[0]) && global.quizAnswers?.has(sender)) {
+            handled = await advancedHandlers.quizAnswer(sock, msg, from, sender, args);
+          } else {
+            handled = await routeCommand(command, sock, msg, from, sender, args);
+          }
         } else {
           // Route to modular handlers
           handled = await routeCommand(command, sock, msg, from, sender, args);
